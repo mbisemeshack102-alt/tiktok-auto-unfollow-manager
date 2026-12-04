@@ -26,7 +26,7 @@ main{max-width:920px;margin:auto;padding:24px 16px 60px}.top{display:flex;align-
 const $ = id => document.getElementById(id);
 let nonFollowers = [];
 function parse(text) {
-  return [...new Set(text.split(/[\\r\\n,;\\t ]+/)
+  return [...new Set(text.split(/[\r\n,;\t ]+/)
     .map(value => value.trim().replace(/^@+/, "").toLowerCase())
     .filter(value => /^[a-z0-9._]+$/.test(value)))];
 }
