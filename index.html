@@ -23,13 +23,75 @@ main{max-width:920px;margin:auto;padding:24px 16px 60px}.top{display:flex;align-
 <div class="footer">TikTok Follow Manager • Your data stays on your device</div>
 </main>
 <script>
-const $=id=>document.getElementById(id);let nonFollowers=[];
-function parse(text){return [...new Set(text.split(/[\\n,\\t ]+/).map(x=>x.trim().replace(/^@/,'').replace(/^https?:\\/\\/(www\\.)?tiktok\\.com\\/@?/i,'').replace(/[/?#].*$/,'').toLowerCase()).filter(x=>x&&/^[a-z0-9._]+$/.test(x)))];}
-function compare(){const following=parse($('following').value),followers=new Set(parse($('followers').value));nonFollowers=following.filter(x=>!followers.has(x));$('followingCount').textContent=following.length;$('followersCount').textContent=followers.size;$('notBackCount').textContent=nonFollowers.length;const out=$('results');out.className='';out.innerHTML='';if(!nonFollowers.length){out.className='empty';out.textContent=following.length?'No accounts found. Everyone in your Following list appears in your Followers list.':'Add both lists to begin.';return;}nonFollowers.forEach(name=>{const row=document.createElement('div');row.className='result';const label=document.createElement('span');label.textContent='@'+name;const tag=document.createElement('span');tag.className='pill';tag.textContent='Not following back';row.append(label,tag);out.append(row);});}
-$('compare').onclick=compare;
-$('save').onclick=()=>{localStorage.setItem('tfm-following',$('following').value);localStorage.setItem('tfm-followers',$('followers').value);alert('Lists saved on this device.');};
-$('load').onclick=()=>{$('following').value=localStorage.getItem('tfm-following')||'';$('followers').value=localStorage.getItem('tfm-followers')||'';compare();};
-$('clear').onclick=()=>{if(confirm('Clear both lists and comparison?')){$('following').value='';$('followers').value='';nonFollowers=[];compare();$('results').textContent='Paste both lists, then tap Compare accounts.';$('results').className='empty';}};
-$('copy').onclick=async()=>{if(!nonFollowers.length){alert('There are no usernames to copy yet.');return;}try{await navigator.clipboard.writeText(nonFollowers.map(x=>'@'+x).join('\n'));alert('Usernames copied.');}catch(e){alert('Copy is unavailable in this browser. You can select and copy the list manually.');}};
-if('serviceWorker' in navigator && location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+const $ = id => document.getElementById(id);
+let nonFollowers = [];
+function parse(text) {
+  return [...new Set(text.split(/[\\r\\n,;\\t ]+/)
+    .map(value => value.trim().replace(/^@+/, "").toLowerCase())
+    .filter(value => /^[a-z0-9._]+$/.test(value)))];
+}
+function compare() {
+  const following = parse($("following").value);
+  const followers = new Set(parse($("followers").value));
+  nonFollowers = following.filter(name => !followers.has(name));
+  $("followingCount").textContent = following.length;
+  $("followersCount").textContent = followers.size;
+  $("notBackCount").textContent = nonFollowers.length;
+  const out = $("results");
+  out.replaceChildren();
+  out.className = "";
+  if (!following.length || !followers.size) {
+    out.className = "empty";
+    out.textContent = "Please enter usernames in both lists, then compare again.";
+    return;
+  }
+  if (!nonFollowers.length) {
+    out.className = "empty";
+    out.textContent = "No accounts found. Everyone in your Following list appears in your Followers list.";
+    return;
+  }
+  nonFollowers.forEach(name => {
+    const row = document.createElement("div");
+    row.className = "result";
+    const label = document.createElement("span");
+    label.textContent = "@" + name;
+    const tag = document.createElement("span");
+    tag.className = "pill";
+    tag.textContent = "Not following back";
+    row.append(label, tag);
+    out.append(row);
+  });
+}
+$("compare").addEventListener("click", compare);
+$("save").addEventListener("click", () => {
+  localStorage.setItem("tfm-following", $("following").value);
+  localStorage.setItem("tfm-followers", $("followers").value);
+  alert("Lists saved on this device.");
+});
+$("load").addEventListener("click", () => {
+  $("following").value = localStorage.getItem("tfm-following") || "";
+  $("followers").value = localStorage.getItem("tfm-followers") || "";
+  compare();
+});
+$("clear").addEventListener("click", () => {
+  if (confirm("Clear both lists and comparison?")) {
+    $("following").value = "";
+    $("followers").value = "";
+    nonFollowers = [];
+    compare();
+    $("results").textContent = "Paste both lists, then tap Compare accounts.";
+  }
+});
+$("copy").addEventListener("click", async () => {
+  if (!nonFollowers.length) { alert("There are no usernames to copy yet."); return; }
+  try {
+    await navigator.clipboard.writeText(nonFollowers.map(name => "@" + name).join("\n"));
+    alert("Usernames copied.");
+  } catch (error) {
+    alert("Copy is unavailable in this browser. You can select and copy the list manually.");
+  }
+});
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
 </script></body></html>
